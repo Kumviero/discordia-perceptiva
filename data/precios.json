@@ -1,0 +1,20 @@
+[
+  {
+    "id": "40x60",
+    "size": "40 × 60 cm",
+    "material": "Sintra de 5 mm",
+    "price": 29700
+  },
+  {
+    "id": "80x60",
+    "size": "80 × 60 cm",
+    "material": "Sintra de 5 mm",
+    "price": 59400
+  },
+  {
+    "id": "100x90",
+    "size": "100 × 90 cm",
+    "material": "Sintra de 5 mm",
+    "price": 97770
+  }
+]
