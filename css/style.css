@@ -58,3 +58,20 @@ body{background:radial-gradient(ellipse at 80% 12%,#352044 0,transparent 38%),va
 #contemplation button{position:absolute;top:16px;right:16px;color:white;background:#08080bd9;border:1px solid #ffffff66;padding:10px 16px;opacity:.65}
 #contemplation button:hover,#contemplation button:focus-visible{opacity:1}
 @media(max-width:760px){.constellation{min-height:620px;aspect-ratio:auto}.constellation-node{width:29%;padding:5px}.site-header{height:auto;min-height:70px;flex-wrap:wrap;gap:8px;padding-block:10px}.site-header nav{flex-wrap:wrap}.site-header nav a{font-size:.65rem}}
+
+/* V2.2 — conexión comercial */
+.contact{border-top:1px solid var(--line);background:radial-gradient(ellipse at 85% 15%,#38234a77,transparent 65%);scroll-margin-top:100px}
+.contact h2{font-size:clamp(2.8rem,6vw,6rem);line-height:1;margin:20px 0}
+.contact>p{max-width:65ch;line-height:1.7;color:var(--muted)}
+.contact form{display:grid;gap:12px;max-width:700px;border:1px solid var(--line);padding:clamp(16px,4vw,40px);margin:32px 0;background:#100d17}
+.contact label{font-weight:600;font-size:.9rem}
+.contact input,.contact select,.contact textarea{width:100%;min-width:0;background:#1b1724;color:var(--fg);border:1px solid #ffffff55;padding:12px;font:inherit;border-radius:0}
+.contact input:focus,.contact select:focus,.contact textarea:focus{outline:2px solid var(--cyan);outline-offset:2px}
+#contact-work-field{display:grid;gap:12px}
+.contact-actions,.contact-links{display:flex;flex-wrap:wrap;gap:12px}
+.contact-actions button,.contact-links a{border:1px solid var(--line);background:#15131c;color:var(--fg);padding:14px 18px;font:inherit}
+.contact-actions button:first-child{background:var(--cyan);color:#08080b;font-weight:700}
+.contact-links a:hover,.contact-actions button:hover{border-color:var(--cyan)}
+.contact-note{font-size:.82rem;color:var(--muted);line-height:1.6;margin:0}
+.work-quote{margin:20px 0}.work-quote button{width:100%;border-color:var(--cyan);color:var(--cyan)}
+@media(max-width:760px){.contact-actions button{flex:1 1 100%}.contact-links a{flex:1 1 auto}.site-header nav{gap:8px}}
