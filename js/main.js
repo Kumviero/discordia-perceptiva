@@ -40,7 +40,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 window.addEventListener('hashchange',()=>{const slug=decodeURIComponent(location.hash.slice(6));if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===slug);if(i>=0)openWork(i);}else if(!overlay.hidden){overlay.hidden=true;lightbox.hidden=true;document.body.classList.remove('no-scroll');}});
-async function init(){try{const response=await fetch('data/obras.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();renderGallery();renderConstellation();drawImprint();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
+async function init(){try{const response=await fetch('data/obras.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();renderGallery();renderConstellation();drawImprint();populateContactWorks();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
 
 const emotions=['Inquietud','Curiosidad','Melancolía','Libertad','Confusión','Calma','Miedo','Fascinación','Asombro','Indiferencia'];
 const perceptions=new Map();
@@ -130,4 +130,30 @@ function drawImprint(){
  if(!total){ctx.textAlign='center';ctx.font='26px sans-serif';ctx.fillText('Tu universo comienza con una mirada.',500,500);ctx.textAlign='start';}
 }
 $('download-imprint').addEventListener('click',()=>{$('imprint-canvas').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download='mi-huella-perceptiva.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');});
+
+const contactForm=$('contact-form'),contactType=$('contact-type'),contactWork=$('contact-work');
+function populateContactWorks(){
+ contactWork.replaceChildren(new Option('Seleccionar obra',''));
+ for(const o of obras)contactWork.add(new Option(o.titulo,o.titulo));
+}
+function syncContactType(){
+ const isQuote=contactType.selectedIndex===0;
+ $('contact-work-field').hidden=!isQuote;contactWork.required=isQuote;
+}
+contactType.addEventListener('change',syncContactType);syncContactType();
+$('quote-work').addEventListener('click',()=>{
+ const o=obras[currentIndex];if(!o)return;
+ contactType.selectedIndex=0;syncContactType();contactWork.value=o.titulo;
+ closeWork();location.hash='contacto';$('contact-name').focus({preventScroll:true});
+});
+contactForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('contact-name').value.trim();
+ if(!name){$('contact-name').setCustomValidity('Ingresa tu nombre.');$('contact-name').reportValidity();return;}
+ const subject=contactType.value+(contactType.selectedIndex===0?' — '+contactWork.value:'');
+ const message=['Hola Gonzalo, soy '+name+'.','Te contacto desde Discordia Perceptiva.','Motivo: '+subject,$('contact-message').value.trim(),'Gracias.'].filter(Boolean).join('\n\n');
+ if(e.submitter?.id==='contact-email'){location.href='mailto:gonza.cid01@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message);}
+ else{window.open('https://wa.me/56985969669?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');}
+});
+$('contact-name').addEventListener('input',()=>$('contact-name').setCustomValidity(''));
 init();
