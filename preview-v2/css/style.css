@@ -96,3 +96,6 @@ body{background:radial-gradient(ellipse at 80% 12%,#352044 0,transparent 38%),va
 #edition-price{font-size:clamp(1.2rem,3vw,2rem)}
 .work-card .starting-price,.constellation-node .starting-price{color:var(--cyan);font-size:.8rem;display:block;margin-top:5px}
 @media(max-width:760px){.constellation-node .starting-price{font-size:.65rem}}
+
+/* V2.4: mapa adaptable a colecciones extensas */
+.constellation{aspect-ratio:auto;min-height:0}.constellation-node{width:clamp(100px,24%,180px)}.constellation-node img{max-height:150px;object-fit:contain}.constellation-node strong{line-height:1.2}.constellation-node .starting-price{line-height:1.2}@media(max-width:760px){.constellation-node{width:40%;max-width:170px}.constellation-node img{max-height:145px}}
