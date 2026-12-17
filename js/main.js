@@ -9,7 +9,7 @@ function renderGallery(){
   const card=make('button','work-card');card.type='button';card.setAttribute('aria-label',`Explorar ${obra.titulo}`);
   const figure=make('figure');const img=make('img');img.src=obra.imagen;img.alt=`Ilustración original de ${obra.titulo}`;img.loading='lazy';figure.append(img);
   const info=make('div','card-info');info.append(make('h3','',obra.titulo),make('span','',String(i+1).padStart(2,'0')+' / '+String(obras.length).padStart(2,'0')));
-  card.append(figure,info,make('p','',obra.tema));card.addEventListener('click',()=>openWork(i));grid.append(card);
+  card.append(figure,info,make('p','',obra.tema));if(formats.length)card.append(make('p','starting-price','Desde '+clp(Math.min(...formats.map(f=>f.price)))+' · Referencial'));card.addEventListener('click',()=>openWork(i));grid.append(card);
  });
 }
 function openWork(i){
@@ -40,7 +40,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 window.addEventListener('hashchange',()=>{const slug=decodeURIComponent(location.hash.slice(6));if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===slug);if(i>=0)openWork(i);}else if(!overlay.hidden){overlay.hidden=true;lightbox.hidden=true;document.body.classList.remove('no-scroll');}});
-async function init(){try{const response=await fetch('data/obras.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();renderGallery();renderConstellation();drawImprint();populateContactWorks();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
+async function init(){try{const response=await fetch('data/obras.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();await loadFormats();renderGallery();renderConstellation();drawImprint();populateContactWorks();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
 
 const emotions=['Inquietud','Curiosidad','Melancolía','Libertad','Confusión','Calma','Miedo','Fascinación','Asombro','Indiferencia'];
 const perceptions=new Map();
@@ -95,7 +95,7 @@ function renderConstellation(){
   for(const [k,v] of Object.entries({x1:x*10,y1:y*6.5,x2:nx*10,y2:ny*6.5,stroke:'#c7a5ff88','stroke-dasharray':'5 7','stroke-width':1.5}))line.setAttribute(k,v);
   lines.append(line);
   const o=obras[i],b=make('button','constellation-node'+(perceptions.has(o.id)?' visited':''));b.type='button';b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
-  const img=make('img');img.src=o.imagen;img.alt='';img.loading='lazy';b.append(img,make('strong','',o.titulo));b.setAttribute('aria-label','Explorar '+o.titulo+(perceptions.has(o.id)?', visitada':''));
+  const img=make('img');img.src=o.imagen;img.alt='';img.loading='lazy';b.append(img,make('strong','',o.titulo));if(formats.length)b.append(make('span','starting-price','Desde '+clp(Math.min(...formats.map(f=>f.price)))));b.setAttribute('aria-label','Explorar '+o.titulo+(perceptions.has(o.id)?', visitada':''));
   b.addEventListener('click',()=>openWork(i));nodes.append(b);
  }
 }
@@ -143,7 +143,7 @@ function syncContactType(){
 contactType.addEventListener('change',syncContactType);syncContactType();
 $('quote-work').addEventListener('click',()=>{
  const o=obras[currentIndex];if(!o)return;
- contactType.selectedIndex=0;syncContactType();contactWork.value=o.titulo;
+ contactType.selectedIndex=0;syncContactType();contactWork.value=o.titulo;$('contact-format').value=$('edition-format').value;updateFormatPrices();
  closeWork();location.hash='contacto';$('contact-name').focus({preventScroll:true});
 });
 contactForm.addEventListener('submit',e=>{
@@ -151,9 +151,31 @@ contactForm.addEventListener('submit',e=>{
  const name=$('contact-name').value.trim();
  if(!name){$('contact-name').setCustomValidity('Ingresa tu nombre.');$('contact-name').reportValidity();return;}
  const subject=contactType.value+(contactType.selectedIndex===0?' — '+contactWork.value:'');
- const message=['Hola Gonzalo, soy '+name+'.','Te contacto desde Discordia Perceptiva.','Motivo: '+subject,$('contact-message').value.trim(),'Gracias.'].filter(Boolean).join('\n\n');
+ const chosen=contactType.selectedIndex===0?formats.find(f=>f.id===$('contact-format').value):null;
+ const message=['Hola Gonzalo, soy '+name+'.','Te contacto desde Discordia Perceptiva.','Motivo: '+subject,chosen?'Formato: '+chosen.size+' · '+chosen.material+' · Precio referencial: '+clp(chosen.price):'', $('contact-message').value.trim(),'Gracias.'].filter(Boolean).join('\n\n');
  if(e.submitter?.id==='contact-email'){location.href='mailto:gonza.cid01@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message);}
  else{window.open('https://wa.me/56985969669?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');}
 });
 $('contact-name').addEventListener('input',()=>$('contact-name').setCustomValidity(''));
+
+let formats=[];
+const clp=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+async function loadFormats(){
+ try{const r=await fetch('data/precios.json?v=2.3');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();formats=data.filter(f=>f.id&&f.size&&f.material&&Number.isFinite(f.price)&&f.price>0);}
+ catch(e){console.warn('Precios no disponibles',e);}
+ for(const id of ['edition-format','contact-format']){
+  const select=$(id);select.replaceChildren(new Option('Por definir con el artista',''));
+  for(const f of formats)select.add(new Option(f.size+' · '+f.material+' · '+clp(f.price),f.id));
+ }
+ if(formats.length)$('edition-format').value=formats[0].id;
+ updateFormatPrices();
+}
+function updateFormatPrices(){
+ for(const [select,output] of [['edition-format','edition-price'],['contact-format','contact-price']]){
+  const f=formats.find(f=>f.id===$(select).value);
+  $(output).textContent=f?clp(f.price)+' CLP · Precio referencial':'Consultar precio con el artista';
+ }
+}
+$('edition-format').addEventListener('change',updateFormatPrices);
+$('contact-format').addEventListener('change',updateFormatPrices);
 init();
