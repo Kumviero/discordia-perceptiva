@@ -99,3 +99,11 @@ body{background:radial-gradient(ellipse at 80% 12%,#352044 0,transparent 38%),va
 
 /* V2.4: mapa adaptable a colecciones extensas */
 .constellation{aspect-ratio:auto;min-height:0}.constellation-node{width:clamp(100px,24%,180px)}.constellation-node img{max-height:150px;object-fit:contain}.constellation-node strong{line-height:1.2}.constellation-node .starting-price{line-height:1.2}@media(max-width:760px){.constellation-node{width:40%;max-width:170px}.constellation-node img{max-height:145px}}
+
+/* V2.4.1 — universo persistente */
+body{isolation:isolate;background:var(--bg)}
+.orbital-background{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 85% 12%,#352044 0,transparent 65%)}
+.orbital-background:before{content:'';position:absolute;width:clamp(360px,75vw,1050px);aspect-ratio:1;right:-10%;top:50%;border:1px solid #c7a5ff44;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 32px,#c7a5ff22 33px 34px);transform:translateY(-50%);pointer-events:none}
+.orbital-background:after{content:'∴';position:absolute;right:10%;top:20%;font-size:clamp(10rem,35vw,35rem);line-height:1;color:#c7a5ff16;animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
+.hero:before,.hero:after{content:none}
+@media(max-width:760px){.orbital-background:before{right:-42%;opacity:.65}.orbital-background:after{right:0;opacity:.65}}
