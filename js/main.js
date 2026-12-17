@@ -32,18 +32,20 @@ $('close-lightbox').addEventListener('click',closeZoom);lightbox.addEventListene
 document.addEventListener('keydown',e=>{
  if($('contemplation').open)return;
  if(e.key==='Escape'){if(!lightbox.hidden)closeZoom();else if(!overlay.hidden)closeWork();}
- if(!overlay.hidden&&lightbox.hidden&&e.key==='ArrowRight')openWork(currentIndex+1);
+ if(!['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)&&!overlay.hidden&&lightbox.hidden&&e.key==='ArrowRight')openWork(currentIndex+1);
  if(!overlay.hidden&&lightbox.hidden&&e.key==='ArrowLeft')openWork(currentIndex-1);
  if(!overlay.hidden&&e.key==='Tab'){
-  const scope=lightbox.hidden?panel:lightbox;const nodes=[...scope.querySelectorAll('button:not([disabled]),a[href]')].filter(n=>!n.closest('[hidden]') && n.getClientRects().length);if(!nodes.length)return;
+  const scope=lightbox.hidden?panel:lightbox;const nodes=[...scope.querySelectorAll('button:not([disabled]),a[href],select:not([disabled]),input:not([disabled]),textarea:not([disabled])')].filter(n=>!n.closest('[hidden]') && n.getClientRects().length);if(!nodes.length)return;
   const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  }
 });
 window.addEventListener('hashchange',()=>{const slug=decodeURIComponent(location.hash.slice(6));if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===slug);if(i>=0)openWork(i);}else if(!overlay.hidden){overlay.hidden=true;lightbox.hidden=true;document.body.classList.remove('no-scroll');}});
-async function init(){try{const response=await fetch('data/obras.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();await loadFormats();renderGallery();renderConstellation();drawImprint();populateContactWorks();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
+async function init(){try{const response=await fetch('data/obras.json?v=2.4');if(!response.ok)throw new Error(`HTTP ${response.status}`);obras=await response.json();await loadFormats();renderGallery();renderConstellation();drawImprint();populateContactWorks();if(location.hash.startsWith('#obra/')){const i=obras.findIndex(o=>o.id===decodeURIComponent(location.hash.slice(6)));if(i>=0)openWork(i);}}catch(err){$('gallery-grid').append(make('p','error','No fue posible cargar las obras. Publica el proyecto en GitHub Pages o ejecútalo desde un servidor local (por ejemplo, python -m http.server 8000).'));console.error(err);}}
 
 const emotions=['Inquietud','Curiosidad','Melancolía','Libertad','Confusión','Calma','Miedo','Fascinación','Asombro','Indiferencia'];
 const perceptions=new Map();
+ try{for(const [id,value] of JSON.parse(sessionStorage.getItem('dp-perceptions')||'[]'))if(value&&Array.isArray(value.emotions))perceptions.set(id,value);}catch(e){}
+ function savePerceptions(){try{sessionStorage.setItem('dp-perceptions',JSON.stringify([...perceptions]));}catch(e){}}
 let selection=new Set();
 function renderMirror(o){
  const saved=perceptions.get(o.id);
@@ -60,7 +62,7 @@ function renderMirror(o){
 }
 function revealReading(skip){
  const o=obras[currentIndex];if(!o)return;
- perceptions.set(o.id,{emotions:skip?[]:[...selection],revealed:true});
+ perceptions.set(o.id,{emotions:skip?(perceptions.get(o.id)?.emotions||[]):[...selection],revealed:true});savePerceptions();
  $('mirror-result').textContent=skip?'Descubre ahora la mirada del artista.':'Tu percepción: '+[...selection].join(', ')+'. Ahora descubre la mirada del artista.';
  $('author-reading').hidden=false;
  renderConstellation();drawImprint();
@@ -85,14 +87,18 @@ const hero=document.querySelector('.hero');
 hero.addEventListener('pointermove',e=>{if(paused||motion.matches)return;const r=hero.getBoundingClientRect();hero.style.setProperty('--px',((e.clientX-r.left)/r.width-.5)*35+'px');hero.style.setProperty('--py',((e.clientY-r.top)/r.height-.5)*35+'px');});
 hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--px','0px');hero.style.setProperty('--py','0px');});
 
-const positions=[[50,16],[19,40],[81,40],[30,78],[70,78]];
+
 function renderConstellation(){
  const nodes=$('constellation-nodes'),lines=$('constellation-lines');nodes.replaceChildren();lines.replaceChildren();
- const points=obras.map((o,i)=>positions[i]||[50+35*Math.cos(i*2.4),50+35*Math.sin(i*2.4)]);
+ const cols=window.matchMedia('(max-width:760px)').matches?2:3;
+ const rows=Math.max(1,Math.ceil(obras.length/cols)),height=rows*255+40;
+ $('constellation').style.height=height+'px';
+ lines.setAttribute('viewBox','0 0 1000 '+height);
+ const points=obras.map((o,i)=>{const row=Math.floor(i/cols),count=Math.min(cols,obras.length-row*cols),col=i%cols;return [(col+.5)*100/count+(count>1?(row%2?3:-3):0),(row*255+147)*100/height];});
  for(let i=0;i<points.length;i++){
   const [x,y]=points[i], [nx,ny]=points[(i+1)%points.length];
   const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-  for(const [k,v] of Object.entries({x1:x*10,y1:y*6.5,x2:nx*10,y2:ny*6.5,stroke:'#c7a5ff88','stroke-dasharray':'5 7','stroke-width':1.5}))line.setAttribute(k,v);
+  for(const [k,v] of Object.entries({x1:x*10,y1:y*height/100,x2:nx*10,y2:ny*height/100,stroke:'#c7a5ff88','stroke-dasharray':'5 7','stroke-width':1.5}))line.setAttribute(k,v);
   lines.append(line);
   const o=obras[i],b=make('button','constellation-node'+(perceptions.has(o.id)?' visited':''));b.type='button';b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');
   const img=make('img');img.src=o.imagen;img.alt='';img.loading='lazy';b.append(img,make('strong','',o.titulo));if(formats.length)b.append(make('span','starting-price','Desde '+clp(Math.min(...formats.map(f=>f.price)))));b.setAttribute('aria-label','Explorar '+o.titulo+(perceptions.has(o.id)?', visitada':''));
@@ -100,6 +106,7 @@ function renderConstellation(){
  }
 }
 $('constellation-mode').addEventListener('click',()=>{$('constellation').hidden=false;$('gallery-grid').hidden=true;for(const id of ['universe-mode','linear-mode'])$(id).setAttribute('aria-pressed','false');$('constellation-mode').setAttribute('aria-pressed','true');});
+window.matchMedia('(max-width:760px)').addEventListener('change',renderConstellation);
 const contemplation=$('contemplation');
 $('contemplate').addEventListener('click',()=>{const o=obras[currentIndex];if(!o)return;$('contemplation-image').src=o.imagen;$('contemplation-image').alt='Ilustración original de '+o.titulo;contemplation.showModal();$('exit-contemplation').focus();});
 $('exit-contemplation').addEventListener('click',()=>contemplation.close());
@@ -161,7 +168,7 @@ $('contact-name').addEventListener('input',()=>$('contact-name').setCustomValidi
 let formats=[];
 const clp=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 async function loadFormats(){
- try{const r=await fetch('data/precios.json?v=2.3');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();formats=data.filter(f=>f.id&&f.size&&f.material&&Number.isFinite(f.price)&&f.price>0);}
+ try{const r=await fetch('data/precios.json?v=2.4');if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();formats=data.filter(f=>f.id&&f.size&&f.material&&Number.isFinite(f.price)&&f.price>0);}
  catch(e){console.warn('Precios no disponibles',e);}
  for(const id of ['edition-format','contact-format']){
   const select=$(id);select.replaceChildren(new Option('Por definir con el artista',''));
