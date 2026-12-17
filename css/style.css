@@ -75,3 +75,13 @@ body{background:radial-gradient(ellipse at 80% 12%,#352044 0,transparent 38%),va
 .contact-note{font-size:.82rem;color:var(--muted);line-height:1.6;margin:0}
 .work-quote{margin:20px 0}.work-quote button{width:100%;border-color:var(--cyan);color:var(--cyan)}
 @media(max-width:760px){.contact-actions button{flex:1 1 100%}.contact-links a{flex:1 1 auto}.site-header nav{gap:8px}}
+
+/* V2.2.1 — formulario */
+#contact-form{width:100%;max-width:760px;gap:16px;box-shadow:0 20px 65px #0005;border-top:2px solid var(--purple)}
+#contact-form label{display:block;margin-top:4px;color:var(--fg)}
+#contact-form input,#contact-form select,#contact-form textarea{display:block;min-height:48px;line-height:1.5}
+#contact-form textarea{resize:vertical;min-height:130px}
+#contact-form .contact-actions{margin-top:8px}
+#contact-form .contact-actions button{min-height:48px;flex:1 1 220px}
+#contact-form .contact-note{margin-top:6px}
+#contacto .contact-links a{min-height:44px;display:inline-flex;align-items:center}
