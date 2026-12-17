@@ -85,3 +85,14 @@ body{background:radial-gradient(ellipse at 80% 12%,#352044 0,transparent 38%),va
 #contact-form .contact-actions button{min-height:48px;flex:1 1 220px}
 #contact-form .contact-note{margin-top:6px}
 #contacto .contact-links a{min-height:44px;display:inline-flex;align-items:center}
+
+/* V2.3 — ediciones */
+.commercial-editions{border:1px solid var(--line);border-top:2px solid var(--purple);background:#16121f;padding:clamp(16px,3vw,32px);margin:24px 0;max-width:760px}
+.commercial-editions h3{font-size:clamp(1.5rem,3vw,2.3rem);margin:12px 0 20px}
+.commercial-editions label{display:block;margin-bottom:10px}
+.commercial-editions select{display:block;width:100%;min-height:48px;padding:12px;background:#1b1724;color:var(--fg);border:1px solid #ffffff55;font:inherit}
+.commercial-editions p:last-child{color:var(--muted);font-size:.85rem;line-height:1.6}
+#edition-price,#contact-price{color:var(--cyan);font-weight:700;margin:12px 0}
+#edition-price{font-size:clamp(1.2rem,3vw,2rem)}
+.work-card .starting-price,.constellation-node .starting-price{color:var(--cyan);font-size:.8rem;display:block;margin-top:5px}
+@media(max-width:760px){.constellation-node .starting-price{font-size:.65rem}}
